@@ -1,1 +1,81 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --tn-bg: #f6f4ef;
+    --tn-surface: #fdfcf9;
+    --tn-border: #e5dfd5;
+    --tn-ink: #1c1917;
+    --tn-ink-muted: #57534e;
+    --tn-crimson: #b91c1c;
+    --tn-cork: #d8be9a;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --tn-bg: #161514;
+    --tn-surface: #1d1b19;
+    --tn-border: #2e2a26;
+    --tn-ink: #f5f2ec;
+    --tn-ink-muted: #a8a29e;
+    --tn-crimson: #dc2626;
+    --tn-cork: #362b22;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--tn-bg);
+    color: var(--tn-ink);
+    font-family:
+      'Inter',
+      'Segoe UI Variable',
+      'Segoe UI',
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+}
+
+/* Subtle desktop scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d6cec2 transparent;
+}
+
+.dark * {
+  scrollbar-color: #3f3934 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #d6cec2;
+  border-radius: 9999px;
+}
+
+.dark *::-webkit-scrollbar-thumb {
+  background-color: #3f3934;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #b8aea0;
+}
+
+.dark *::-webkit-scrollbar-thumb:hover {
+  background-color: #575049;
+}
