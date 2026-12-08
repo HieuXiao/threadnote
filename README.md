@@ -5,8 +5,8 @@
   ThreadNote
 </h1>
 
-**Ứng dụng desktop quản lý tri thức trực quan, lấy cảm hứng từ bảng bần (corkboard) và sợi chỉ đỏ.**<br />
-Ghim tài liệu, hình ảnh, đoạn mã và danh sách công việc lên không gian vô hạn, rồi nối kết các ý tưởng bằng sợi dây vật lý.
+**A visual knowledge management desktop application inspired by a physical corkboard and red-string investigation board.**<br />
+Pin documents, images, code snippets, and todolists onto an infinite canvas, and link your ideas with physical gravity-draped threads.
 
 ![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=111)
@@ -15,7 +15,7 @@ Ghim tài liệu, hình ảnh, đoạn mã và danh sách công việc lên khô
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-stable-CE412B?style=flat-square&logo=rust&logoColor=white)
 
-<!-- Thêm ảnh chụp màn hình ứng dụng (khuyến nghị lưu tại docs/assets/preview.png):
+<!-- Add an application screenshot (recommended path: docs/assets/preview.png):
 <br />
 <img src="docs/assets/preview.png" alt="ThreadNote Workspace" width="100%" />
 -->
@@ -24,166 +24,166 @@ Ghim tài liệu, hình ảnh, đoạn mã và danh sách công việc lên khô
 
 ---
 
-## Ý tưởng
+## Concept
 
-Khi nghiên cứu một chủ đề phức tạp hay hệ thống hóa kiến thức dài hạn, ghi chú dạng văn bản tuyến tính rất dễ làm đứt mạch liên kết giữa các ý tưởng. Bộ não thường ghi nhớ tốt hơn theo **không gian** và **mối quan hệ trực quan** — giống như cách người ta ghim giấy note, hình ảnh và nối chúng bằng sợi chỉ đỏ trên một tấm bảng bần.
+When researching complex topics or organizing long-term knowledge, linear text notes easily hide the relationships between ideas. People naturally remember information through **spatial layout** and **visual connections** — much like pinning notes, references, and scans onto a physical corkboard and connecting them with red string.
 
-**ThreadNote** mang trải nghiệm bảng bần vật lý đó lên máy tính dưới dạng một ứng dụng desktop gọn nhẹ, chạy cục bộ (**local-first**), không phụ thuộc đám mây và không phải là ứng dụng mind-map cứng nhắc theo cây. Bạn tự do đặt mọi thẻ ở bất kỳ vị trí nào và đan mạng lưới tri thức theo đúng cách mình tư duy.
-
----
-
-## Tính năng hiện tại
-
-### Không gian bảng bần vô hạn (Infinite Corkboard)
-
-- Kéo nền trống (hoặc giữ `Space`) để di chuyển, cuộn chuột để phóng to/thu nhỏ theo con trỏ, căn vừa màn hình (`Ctrl + 0`) và điều hướng nhanh bằng **Minimap**.
-- Tùy chọn 3 bề mặt nền: **Natural Cork**, **Cork + Grid**, và **Dot Paper**.
-- Hỗ trợ chuyển đổi **Light Mode / Dark Mode** trực tiếp từ sidebar hoặc trong Settings.
-
-### 4 loại thẻ tinh gọn
-
-- **Doc** — Ghi chú nội dung và thông tin tài liệu đính kèm.
-- **Image** — Tập trung hiển thị hình ảnh rõ nét; khi **để yên con trỏ chuột trên ảnh trong 2 giây**, hộp ghi chú chi tiết của hình ảnh sẽ tự động hiện ra.
-- **Code** — Khung hiển thị mã nguồn monospace kèm nhãn ngôn ngữ lập trình.
-- **Todolist** — Danh sách công việc có thể tick hoàn thành trực tiếp ngay trên canvas.
-- **Tương tác tự nhiên**: giữ phần **tiêu đề (header)** để di chuyển thẻ, **1 click vào thân thẻ** để mở cửa sổ xem & chỉnh sửa chi tiết, kéo góc dưới phải để thay đổi kích thước, chọn bảng màu giấy và hỗ trợ chọn nhiều thẻ (`Shift + Click` / `Shift + Drag`).
-
-### Sợi chỉ vật lý (Physical Threads)
-
-- Kéo trực tiếp từ **đinh ghim** trên đỉnh thẻ sang thẻ khác để nối dây.
-- Sợi dây mô phỏng **độ võng trọng lực (catenary)** với độ căng gọn gàng tự nhiên.
-- Tùy chỉnh từng sợi dây: nằm **sau thẻ (mặc định)** hoặc **trước thẻ**, đổi màu dây, chỉnh hướng mũi tên (**One-way →**, **Two-way ↔**, **No Arrow**) và đảo chiều nhanh (**Swap**).
-- Hỗ trợ **kéo trượt trực tiếp nhãn ghi chú dọc theo sợi dây** hoặc chỉnh vị trí bằng thanh trượt trong modal.
-
-### Quản lý Boards & Settings
-
-- Tạo mới, đổi tên, **nhân bản (Duplicate)**, chuyển vào thùng rác và **kéo thả tự sắp xếp thứ tự boards** ngay tại sidebar trái.
-- Tìm kiếm nhanh trên board (`Ctrl + K`), hoàn tác / làm lại (`Ctrl + Z` / `Ctrl + Y`).
-- **Settings dạng Modal** tích hợp:
-  - **Data Storage**: kết nối trực tiếp **Windows File Explorer** để chọn và mở thư mục dữ liệu (**Data Directory**).
-  - **Appearance**: chuyển Sáng / Tối, đổi bề mặt corkboard, màu dây mặc định, bật/tắt minimap và đổ bóng.
-  - **Trash**: lưu tạm các board đã xóa trong **15 ngày** trước khi xóa vĩnh viễn, cho phép khôi phục bất kỳ lúc nào.
-
-> **Trạng thái lưu trữ hiện tại**: Phiên bản này tập trung vào giao diện và tương tác workspace (dữ liệu đang chạy trong bộ nhớ tạm với board mẫu _Radiogenomics Research_). Tích hợp lưu trữ SQLite và ghi tệp thật vào Data Directory sẽ được triển khai ở giai đoạn tiếp theo.
+**ThreadNote** brings that tactile corkboard workflow to the desktop as a lightweight, **local-first** application — free from rigid mind-map trees or cloud lock-in. Place cards anywhere on an infinite surface and weave a visual network of knowledge the way you actually think.
 
 ---
 
-## Thao tác & Phím tắt
+## Current Features
 
-| Thao tác / Phím tắt       | Chức năng                                         |
-| ------------------------- | ------------------------------------------------- |
-| **Giữ tiêu đề thẻ**       | Kéo di chuyển vị trí thẻ                          |
-| **1 click thân thẻ**      | Mở chi tiết thẻ để sửa tiêu đề, nội dung, màu sắc |
-| **Giữ chuột trên ảnh 2s** | Xem nhanh ghi chú của thẻ Image                   |
-| **Kéo đinh ghim**         | Nối sợi dây vật lý giữa 2 thẻ                     |
-| **Kéo nhãn trên dây**     | Trượt vị trí ghi chú dọc theo sợi dây             |
-| **Click sợi dây**         | Mở tùy chỉnh dây (vị trí trước/sau, màu, hướng)   |
-| `Shift + Drag`            | Khoanh vùng chọn nhiều thẻ                        |
-| `Ctrl + K`                | Tìm kiếm nhanh trên board                         |
-| `Ctrl + Z` / `Ctrl + Y`   | Hoàn tác / Làm lại                                |
-| `Ctrl + 0`                | Căn toàn bộ board vừa màn hình                    |
-| `Delete` / `Backspace`    | Xóa thẻ hoặc sợi dây đang chọn                    |
+### Infinite Corkboard Canvas
+
+- Drag empty canvas (or hold `Space`) to pan, scroll to zoom toward the cursor, fit the entire board to screen (`Ctrl + 0`), and navigate via the interactive **Minimap**.
+- Choose from 3 board surfaces: **Natural Cork**, **Cork + Grid**, and **Dot Paper**.
+- Instant **Light Mode / Dark Mode** switching from the sidebar footer or Settings.
+
+### 4 Focused Card Types
+
+- **Doc** — Rich notes with optional attached document details.
+- **Image** — Image-first photo frame designed for clarity; **hovering stationary over an image for 2 seconds** reveals a floating preview of the notes written for that image.
+- **Code** — Dark monospace code card with language badge.
+- **Todolist** — Interactive checklist items that can be toggled directly on the canvas.
+- **Ergonomic Interactions**: hold the **title header** to move a card, **single-click the card body** to open the detail/editor modal, drag the bottom-right corner to resize, customize paper colors, and multi-select cards (`Shift + Click` / `Shift + Drag`).
+
+### Physical Threads
+
+- Drag directly from any card's **pushpin** to another card to pin a connection.
+- Threads follow a taut **physical catenary curve** under uniform downward gravity.
+- Configure each thread individually: render **behind cards (default)** or **in front of cards**, pick string colors, choose arrow direction (**One-way →**, **Two-way ↔**, **No Arrow**), and **Swap** endpoints cleanly.
+- **Drag thread labels directly along the string** on the canvas or fine-tune placement with the position slider.
+
+### Board Management & Settings
+
+- Create, rename, **duplicate**, trash, and **drag-to-reorder boards** directly in the left sidebar.
+- Instant board search (`Ctrl + K`) and full canvas **Undo / Redo** (`Ctrl + Z` / `Ctrl + Y`).
+- **Settings Modal** with dedicated sections:
+  - **Data Storage**: connects directly to **Windows File Explorer** to pick and open your user-defined **Data Directory**.
+  - **Appearance**: Light/Dark theme, corkboard surface texture, default thread color, minimap, and shadow toggles.
+  - **Trash**: retains deleted boards for **15 days** before permanent deletion, with one-click restore or permanent removal.
+
+> **Current Storage Status**: This phase focuses on the visual desktop workspace and interactions (data currently runs in-memory with the _Radiogenomics Research_ sample board). Local SQLite persistence and file storage inside the Data Directory will be implemented in the next phase.
 
 ---
 
-## Công nghệ sử dụng
+## Interactions & Shortcuts
 
-| Thành phần        | Công nghệ                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| Desktop Framework | [Tauri 2](https://v2.tauri.app/) + [Rust](https://www.rust-lang.org/)                          |
-| Frontend          | [React 19](https://react.dev/) + [TypeScript 6](https://www.typescriptlang.org/) (strict mode) |
-| Canvas Engine     | [Konva.js](https://konvajs.org/) + [React Konva](https://konvajs.org/docs/react/)              |
-| Styling           | [Tailwind CSS 4](https://tailwindcss.com/)                                                     |
-| State Management  | [Zustand 5](https://zustand-demo.pmnd.rs/)                                                     |
-| Native Plugins    | `@tauri-apps/plugin-dialog`, `plugin-fs`, `plugin-sql` (SQLite)                                |
+| Action / Shortcut       | Behavior                                         |
+| ----------------------- | ------------------------------------------------ |
+| **Hold card title bar** | Drag and reposition a note card                  |
+| **Click card body**     | Open card details to edit title, content & color |
+| **Hover image for 2s**  | Preview notes attached to an Image card          |
+| **Drag pushpin**        | Pin a visual thread between two cards            |
+| **Drag thread label**   | Slide a label along the connecting string        |
+| **Click thread**        | Edit thread label, layer, color & direction      |
+| `Shift + Drag`          | Box-select multiple cards (marquee)              |
+| `Ctrl + K`              | Focus board search bar                           |
+| `Ctrl + Z` / `Ctrl + Y` | Undo / Redo canvas changes                       |
+| `Ctrl + 0`              | Fit entire board to screen                       |
+| `Delete` / `Backspace`  | Delete selected card(s) or thread                |
 
 ---
 
-## Cài đặt & Chạy ứng dụng
+## Technology Stack
 
-### Yêu cầu môi trường (Windows 10 / 11)
+| Layer             | Technology                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| Desktop Framework | [Tauri 2](https://v2.tauri.app/) + [Rust](https://www.rust-lang.org/)                     |
+| Frontend          | [React 19](https://react.dev/) + [TypeScript 6](https://www.typescriptlang.org/) (strict) |
+| Canvas Engine     | [Konva.js](https://konvajs.org/) + [React Konva](https://konvajs.org/docs/react/)         |
+| Styling           | [Tailwind CSS 4](https://tailwindcss.com/)                                                |
+| State Management  | [Zustand 5](https://zustand-demo.pmnd.rs/)                                                |
+| Native Plugins    | `@tauri-apps/plugin-dialog`, `plugin-fs`, `plugin-sql` (SQLite)                           |
 
-- **Node.js** (LTS trở lên) và **npm**
-- **Rust toolchain** (`stable-x86_64-pc-windows-msvc` qua `rustup`)
-- **Microsoft C++ Build Tools** (_Desktop development with C++_)
-- **Microsoft Edge WebView2 Runtime** (có sẵn trên Windows 11)
+---
 
-Xem hướng dẫn chi tiết tại [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+## Installation & Development
 
-### Khởi chạy
+### Prerequisites (Windows 10 / 11)
+
+- **Node.js** (LTS or newer) and **npm**
+- **Rust toolchain** (`stable-x86_64-pc-windows-msvc` via `rustup`)
+- **Microsoft C++ Build Tools** (_Desktop development with C++_ workload)
+- **Microsoft Edge WebView2 Runtime** (pre-installed on Windows 11)
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for detailed setup instructions.
+
+### Getting Started
 
 ```powershell
 git clone https://github.com/HieuXiao/threadnote.git
 cd threadnote
 npm install
 
-# Chạy ứng dụng Desktop (Tauri 2 + Vite HMR)
+# Launch the native Tauri 2 desktop application with Vite HMR
 npm run tauri:dev
 ```
 
-### Kiểm tra & Đóng gói
+### Verification & Build Commands
 
 ```powershell
-# Kiểm tra TypeScript, ESLint và Prettier
+# TypeScript, ESLint, and Prettier checks
 npm run typecheck
 npm run lint
 npm run format:check
 
-# Kiểm tra Rust backend & unit tests
+# Rust backend checks and unit tests
 cargo check --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 
-# Build bản cài đặt Desktop (.exe / installer)
+# Build native Windows desktop bundle / installer
 npm run tauri:build
 ```
 
 ---
 
-## Cấu trúc dự án
+## Project Structure
 
 ```text
 threadnote/
-├── docs/                           # Tài liệu cài đặt & kiến trúc lưu trữ
+├── docs/                           # Setup & local-first storage documentation
 │   ├── DEVELOPMENT.md
 │   └── STORAGE_ARCHITECTURE.md
-├── src/                            # Frontend React + TypeScript + Konva
-│   ├── assets/                     # Icon thương hiệu ThreadNote
+├── src/                            # React + TypeScript + Konva frontend
+│   ├── assets/                     # ThreadNote brand icon
 │   ├── components/
 │   │   ├── canvas/                 # WorkspaceCanvas, CanvasControls, Minimap
 │   │   ├── cards/                  # KonvaNoteCard (Doc, Image, Code, Todolist)
 │   │   ├── common/                 # Icons, Modal, ToastStack
-│   │   ├── sidebar/                # Sidebar trái (tự kéo thả sắp xếp boards)
+│   │   ├── sidebar/                # Collapsible sidebar with pointer board reordering
 │   │   ├── threads/                # KonvaThreadLine & KonvaDraftThread
 │   │   └── toolbar/                # MainToolbar
 │   ├── features/
-│   │   ├── boards/                 # Dữ liệu mẫu Radiogenomics Research
-│   │   ├── connections/            # Toán học dây catenary & ThreadEditorModal
+│   │   ├── boards/                 # Sample Radiogenomics Research board data
+│   │   ├── connections/            # Catenary gravity geometry & ThreadEditorModal
 │   │   ├── notes/                  # CardEditorModal
 │   │   ├── search/                 # SearchPopover
 │   │   └── settings/               # SettingsModal (Data Storage, Theme, Trash, Shortcuts)
 │   ├── hooks/                      # useContainerSize, useCorkTexture, useKeyboardShortcuts
 │   ├── layouts/                    # WorkspaceLayout
-│   ├── services/                   # Runtime check & cầu nối Explorer/Storage
-│   ├── stores/                     # Zustand workspace store + undo/redo
-│   ├── types/                      # Khai báo TypeScript strict
+│   ├── services/                   # Tauri runtime & Explorer/storage service boundary
+│   ├── stores/                     # Zustand workspace store + undo/redo history
+│   ├── types/                      # Strict TypeScript domain contracts
 │   └── utils/                      # Geometry, styles, date, sample images
-└── src-tauri/                      # Backend Rust & cấu hình Tauri 2 Desktop
-    ├── capabilities/               # Quyền tối thiểu (dialog, fs, sql)
-    ├── icons/                      # Bộ icon desktop native
+└── src-tauri/                      # Rust backend & Tauri 2 desktop configuration
+    ├── capabilities/               # Least-privilege window permissions
+    ├── icons/                      # Native desktop icon bundle
     └── src/
-        ├── storage/                # Ranh giới bảo mật đường dẫn Data Directory
-        ├── lib.rs                  # Đăng ký plugin & command mở Explorer
+        ├── storage/                # Data Directory path boundary validation
+        ├── lib.rs                  # Plugin registration & Explorer command
         └── main.rs
 ```
 
 ---
 
-## Kiến trúc lưu trữ & Lộ trình
+## Storage Architecture & Roadmap
 
-ThreadNote áp dụng mô hình **User-Defined Data Directory** — toàn bộ cơ sở dữ liệu SQLite, boards, ghi chú, hình ảnh và tệp đính kèm sẽ nằm gọn trong một thư mục duy nhất do người dùng chọn, tách biệt hoàn toàn khỏi thư mục cài đặt ứng dụng. Xem chi tiết tại [docs/STORAGE_ARCHITECTURE.md](docs/STORAGE_ARCHITECTURE.md).
+ThreadNote follows a **User-Defined Data Directory** design — all SQLite databases, boards, notes, images, and attachments live inside a single portable folder chosen by the user, completely separate from the application installation directory. See [docs/STORAGE_ARCHITECTURE.md](docs/STORAGE_ARCHITECTURE.md) for full details.
 
-**Các bước tiếp theo:**
+**Next Steps:**
 
-- [ ] Kết nối lưu trữ cục bộ bằng **SQLite** (`tauri-plugin-sql`) trong `<DataDirectory>/database/`.
-- [ ] Lưu hình ảnh và tệp đính kèm thật vào `<DataDirectory>/assets/` thông qua Rust backend boundary.
-- [ ] Tự động lưu trạng thái board và sao lưu thủ công/định kỳ vào `<DataDirectory>/backups/`.
+- [ ] Connect local **SQLite** persistence (`tauri-plugin-sql`) inside `<DataDirectory>/database/`.
+- [ ] Persist imported images and document attachments into `<DataDirectory>/assets/` through the Rust backend boundary.
+- [ ] Add debounced board autosave and manual/scheduled backups inside `<DataDirectory>/backups/`.
