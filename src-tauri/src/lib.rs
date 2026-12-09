@@ -2,6 +2,7 @@ pub mod storage;
 
 use std::path::Path;
 use std::process::Command;
+use tauri::{Manager, WindowEvent};
 
 #[tauri::command]
 fn open_directory_in_explorer(path: String) -> Result<(), String> {
@@ -46,6 +47,12 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_sql::Builder::default().build())
+        .on_window_event(|window, event| {
+            // Ensure ThreadNote never stays resident in the background after the main window closes.
+            if matches!(event, WindowEvent::Destroyed) && window.label() == "main" {
+                window.app_handle().exit(0);
+            }
+        })
         .invoke_handler(tauri::generate_handler![open_directory_in_explorer])
         .run(tauri::generate_context!())
         .expect("error while running ThreadNote application");
