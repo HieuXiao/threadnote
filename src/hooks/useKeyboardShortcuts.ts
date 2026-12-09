@@ -29,9 +29,36 @@ export function useKeyboardShortcuts({ onFocusSearch }: ShortcutHandlers = {}) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (editingCardId || editingThreadId || settingsOpen) return;
-
       const isMod = event.ctrlKey || event.metaKey;
+
+      // Always block WebView2 native page-zoom hotkeys (Ctrl + +/-/0) so desktop chrome
+      // never scales when zoomHotkeysEnabled is turned on for touchpad pinch support.
+      const isZoomInKey =
+        event.key === '=' ||
+        event.key === '+' ||
+        event.code === 'Equal' ||
+        event.code === 'NumpadAdd';
+      const isZoomOutKey =
+        event.key === '-' || event.code === 'Minus' || event.code === 'NumpadSubtract';
+      const isZoomResetKey =
+        event.key === '0' || event.code === 'Digit0' || event.code === 'Numpad0';
+
+      if (isMod && (isZoomInKey || isZoomOutKey || isZoomResetKey)) {
+        event.preventDefault();
+        if (editingCardId || editingThreadId || settingsOpen || isEditableTarget(event.target)) {
+          return;
+        }
+        if (isZoomInKey) {
+          zoomBy(1.15);
+        } else if (isZoomOutKey) {
+          zoomBy(0.87);
+        } else {
+          requestFitToScreen();
+        }
+        return;
+      }
+
+      if (editingCardId || editingThreadId || settingsOpen) return;
 
       if (isMod && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -69,29 +96,11 @@ export function useKeyboardShortcuts({ onFocusSearch }: ShortcutHandlers = {}) {
 
       if (event.key === 'Escape') {
         clearSelection();
-        return;
-      }
-
-      if (isMod && (event.key === '=' || event.key === '+')) {
-        event.preventDefault();
-        zoomBy(1.15);
-        return;
-      }
-
-      if (isMod && event.key === '-') {
-        event.preventDefault();
-        zoomBy(0.87);
-        return;
-      }
-
-      if (isMod && event.key === '0') {
-        event.preventDefault();
-        requestFitToScreen();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
   }, [
     clearSelection,
     deleteCards,

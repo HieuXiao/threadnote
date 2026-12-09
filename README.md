@@ -36,7 +36,7 @@ When researching complex topics or organizing long-term knowledge, linear text n
 
 ### Infinite Corkboard Canvas
 
-- Drag empty canvas (or hold `Space`) to pan, scroll to zoom toward the cursor, fit the entire board to screen (`Ctrl + 0`), and navigate via the interactive **Minimap**.
+- Drag empty canvas (or use **2-finger touchpad swipe** / hold `Space`) to pan, **2-finger pinch** (or `Ctrl + Scroll`) to zoom toward the cursor, fit the entire board to screen (`Ctrl + 0`), and navigate via the interactive **Minimap**.
 - Choose from 3 board surfaces: **Natural Cork**, **Cork + Grid**, and **Dot Paper**.
 - Instant **Light Mode / Dark Mode** switching from the sidebar footer or Settings.
 

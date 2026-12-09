@@ -32,6 +32,7 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
+    overscroll-behavior: none;
     background-color: var(--tn-bg);
     color: var(--tn-ink);
     font-family:

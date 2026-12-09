@@ -190,6 +190,12 @@ export function WorkspaceCanvas() {
     vpY: number;
   } | null>(null);
 
+  const touchGestureRef = useRef<{
+    centerX: number;
+    centerY: number;
+    distance: number;
+  } | null>(null);
+
   const dragAnchorRef = useRef<{
     leaderId: string;
     leaderStartX: number;
@@ -260,29 +266,128 @@ export function WorkspaceCanvas() {
     return matches;
   }, [boardCards, searchQuery]);
 
-  const handleWheel = useCallback(
-    (e: KonvaEventObject<WheelEvent>) => {
+  // Prevent WebView2 / browser page-level pinch zoom anywhere in the window so
+  // 2-finger touchpad pinch only ever zooms the corkboard canvas (never UI chrome).
+  useEffect(() => {
+    const preventBrowserPinch = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+      }
+    };
+    window.addEventListener('wheel', preventBrowserPinch, { passive: false, capture: true });
+    return () =>
+      window.removeEventListener('wheel', preventBrowserPinch, { capture: true });
+  }, []);
+
+  // Native non-passive wheel listener on the canvas container for responsive 60-120Hz
+  // 2-finger touchpad pan and 2-finger touchpad pinch-to-zoom (no listener rebind on viewport change).
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleNativeWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      clearImageHoverPreview();
+
+      const deltaMultiplier = event.deltaMode === 1 ? 28 : event.deltaMode === 2 ? 400 : 1;
+      const deltaX = event.deltaX * deltaMultiplier;
+      const deltaY = event.deltaY * deltaMultiplier;
+
+      const state = useWorkspaceStore.getState();
+      const boardId = state.activeBoardId;
+      const currentViewport = state.viewports[boardId] ?? { x: 40, y: 30, scale: 1 };
+
+      // 2-finger touchpad pinch (WebView2/Chromium synthesizes wheel with ctrlKey=true)
+      // or Ctrl + Mouse Wheel -> Zoom centered on cursor
+      if (event.ctrlKey || event.metaKey) {
+        if (deltaY === 0) return;
+
+        const rect = container.getBoundingClientRect();
+        const pointer = {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        };
+
+        const isDiscreteMouseWheel =
+          event.deltaMode !== 0 || (Math.abs(deltaY) >= 80 && Number.isInteger(deltaY));
+        const sensitivity = isDiscreteMouseWheel ? 0.0022 : 0.012;
+        const clampedDelta = Math.max(-120, Math.min(120, deltaY));
+        const zoomFactor = Math.exp(-clampedDelta * sensitivity);
+        const nextScale = clampZoom(currentViewport.scale * zoomFactor);
+
+        const worldPoint = screenToWorld(pointer, currentViewport);
+        const nextX = pointer.x - worldPoint.x * nextScale;
+        const nextY = pointer.y - worldPoint.y * nextScale;
+
+        state.setViewport(boardId, { x: nextX, y: nextY, scale: nextScale });
+        return;
+      }
+
+      if (deltaX === 0 && deltaY === 0) return;
+
+      // 2-finger touchpad swipe/scroll -> Smooth 2D Pan
+      state.setViewport(boardId, {
+        x: currentViewport.x - deltaX,
+        y: currentViewport.y - deltaY,
+        scale: currentViewport.scale,
+      });
+    };
+
+    container.addEventListener('wheel', handleNativeWheel, { passive: false });
+    return () => container.removeEventListener('wheel', handleNativeWheel);
+  }, [clearImageHoverPreview]);
+
+  // Native 2-finger touchscreen pan + pinch-to-zoom fallback
+  const handleStageTouchMove = useCallback(
+    (e: KonvaEventObject<TouchEvent>) => {
+      const touches = e.evt.touches;
+      if (touches.length !== 2) {
+        touchGestureRef.current = null;
+        return;
+      }
+
+      const t1 = touches[0];
+      const t2 = touches[1];
+      if (!t1 || !t2) return;
+
       e.evt.preventDefault();
       clearImageHoverPreview();
-      const stage = stageRef.current;
-      if (!stage) return;
-      const pointer = stage.getPointerPosition();
-      if (!pointer) return;
 
-      const scaleBy = 1.09;
-      const direction = e.evt.deltaY > 0 ? -1 : 1;
-      const nextScale = clampZoom(
-        direction > 0 ? viewport.scale * scaleBy : viewport.scale / scaleBy,
-      );
+      const container = containerRef.current;
+      const rect = container?.getBoundingClientRect();
+      const offsetX = rect?.left ?? 0;
+      const offsetY = rect?.top ?? 0;
 
-      const worldPoint = screenToWorld(pointer, viewport);
-      const nextX = pointer.x - worldPoint.x * nextScale;
-      const nextY = pointer.y - worldPoint.y * nextScale;
+      const centerX = (t1.clientX + t2.clientX) / 2 - offsetX;
+      const centerY = (t1.clientY + t2.clientY) / 2 - offsetY;
+      const distance = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
 
-      setViewport(activeBoardId, { x: nextX, y: nextY, scale: nextScale });
+      const prev = touchGestureRef.current;
+      if (prev && prev.distance > 0) {
+        const state = useWorkspaceStore.getState();
+        const boardId = state.activeBoardId;
+        const currentViewport = state.viewports[boardId] ?? { x: 40, y: 30, scale: 1 };
+
+        const scaleRatio = distance / prev.distance;
+        const nextScale = clampZoom(currentViewport.scale * scaleRatio);
+        const worldAtPrevCenter = screenToWorld(
+          { x: prev.centerX, y: prev.centerY },
+          currentViewport,
+        );
+        const nextX = centerX - worldAtPrevCenter.x * nextScale;
+        const nextY = centerY - worldAtPrevCenter.y * nextScale;
+
+        state.setViewport(boardId, { x: nextX, y: nextY, scale: nextScale });
+      }
+
+      touchGestureRef.current = { centerX, centerY, distance };
     },
-    [activeBoardId, clearImageHoverPreview, setViewport, viewport],
+    [clearImageHoverPreview],
   );
+
+  const handleStageTouchEnd = useCallback(() => {
+    touchGestureRef.current = null;
+  }, []);
 
   const handleStageMouseDown = useCallback(
     (e: KonvaEventObject<MouseEvent>) => {
@@ -538,7 +643,7 @@ export function WorkspaceCanvas() {
   return (
     <div
       ref={containerRef}
-      className={`relative h-full w-full flex-1 overflow-hidden bg-[#d9c09d] dark:bg-[#382c22] ${
+      className={`relative h-full w-full flex-1 touch-none overflow-hidden bg-[#d9c09d] dark:bg-[#382c22] ${
         spacePanActive ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
       }`}
     >
@@ -662,7 +767,8 @@ export function WorkspaceCanvas() {
           y={viewport.y}
           scaleX={viewport.scale}
           scaleY={viewport.scale}
-          onWheel={handleWheel}
+          onTouchMove={handleStageTouchMove}
+          onTouchEnd={handleStageTouchEnd}
           onMouseDown={handleStageMouseDown}
           onMouseMove={handleStageMouseMove}
           onMouseUp={handleStageMouseUp}
