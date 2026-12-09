@@ -38,6 +38,28 @@ export function ThreadEditorModal() {
       subtitle="Customize label, placement, layering, color, and direction."
       onClose={() => setEditingThreadId(null)}
       maxWidthClass="max-w-md"
+      footer={
+        thread ? (
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => deleteThread(thread.id)}
+              className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
+            >
+              <TrashIcon className="h-3.5 w-3.5" />
+              Delete Thread
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEditingThreadId(null)}
+              className="rounded-lg bg-stone-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white"
+            >
+              Done
+            </button>
+          </div>
+        ) : undefined
+      }
     >
       {thread && (
         <div className="space-y-4">
@@ -235,26 +257,6 @@ export function ThreadEditorModal() {
             <p className="mt-1 text-[10px] text-stone-400 dark:text-stone-500">
               Use Swap above to reverse a one-way arrow.
             </p>
-          </div>
-
-          {/* Footer */}
-          <div className="flex items-center justify-between border-t border-stone-200/80 pt-3 dark:border-stone-800">
-            <button
-              type="button"
-              onClick={() => deleteThread(thread.id)}
-              className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
-            >
-              <TrashIcon className="h-3.5 w-3.5" />
-              Delete Thread
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setEditingThreadId(null)}
-              className="rounded-lg bg-stone-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white"
-            >
-              Done
-            </button>
           </div>
         </div>
       )}

@@ -8,6 +8,7 @@ interface ModalProps {
   subtitle?: string;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
   maxWidthClass?: string;
   bodyClassName?: string;
 }
@@ -18,8 +19,9 @@ export function Modal({
   subtitle,
   onClose,
   children,
+  footer,
   maxWidthClass = 'max-w-lg',
-  bodyClassName = 'max-h-[75vh] overflow-y-auto px-5 py-4',
+  bodyClassName = 'min-h-0 flex-1 overflow-y-auto px-5 py-4',
 }: ModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -45,9 +47,9 @@ export function Modal({
       aria-label={title}
     >
       <div
-        className={`w-full ${maxWidthClass} overflow-hidden rounded-xl border border-stone-200 bg-[#fdfcf9] shadow-2xl dark:border-stone-800 dark:bg-[#1d1b19]`}
+        className={`flex max-h-[88vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-xl border border-stone-200 bg-[#fdfcf9] shadow-2xl dark:border-stone-800 dark:bg-[#1d1b19]`}
       >
-        <div className="flex items-start justify-between border-b border-stone-200/90 px-5 py-4 dark:border-stone-800">
+        <div className="flex shrink-0 items-start justify-between border-b border-stone-200/90 px-5 py-4 dark:border-stone-800">
           <div>
             <h2 className="text-base font-semibold tracking-tight text-stone-900 dark:text-stone-100">
               {title}
@@ -66,6 +68,11 @@ export function Modal({
           </button>
         </div>
         <div className={bodyClassName}>{children}</div>
+        {footer && (
+          <div className="shrink-0 border-t border-stone-200/90 bg-[#fdfcf9] px-5 py-3.5 dark:border-stone-800 dark:bg-[#1d1b19]">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

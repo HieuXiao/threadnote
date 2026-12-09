@@ -22,6 +22,8 @@ export function CardEditorModal() {
   const cards = useWorkspaceStore((s) => s.cards);
   const threads = useWorkspaceStore((s) => s.threads);
   const setEditingCardId = useWorkspaceStore((s) => s.setEditingCardId);
+  const duplicateCard = useWorkspaceStore((s) => s.duplicateCard);
+  const deleteCards = useWorkspaceStore((s) => s.deleteCards);
 
   const card = editingCardId ? (cards.find((c) => c.id === editingCardId) ?? null) : null;
   const boardCards = useMemo(
@@ -33,13 +35,50 @@ export function CardEditorModal() {
     [activeBoardId, threads],
   );
 
+  const handleClose = () => setEditingCardId(null);
+
   return (
     <Modal
       open={Boolean(card)}
       title={card ? CARD_TYPE_META[card.type].label : 'Note Details'}
       subtitle="Edit note title, content, appearance, and connected threads."
-      onClose={() => setEditingCardId(null)}
+      onClose={handleClose}
       maxWidthClass="max-w-xl"
+      footer={
+        card ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => duplicateCard(card.id)}
+                className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-[#24211e] dark:text-stone-200 dark:hover:bg-stone-800"
+              >
+                <CopyIcon className="h-3.5 w-3.5" />
+                Duplicate
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  deleteCards([card.id]);
+                  handleClose();
+                }}
+                className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
+              >
+                <TrashIcon className="h-3.5 w-3.5" />
+                Delete
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-lg bg-stone-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white"
+            >
+              Done
+            </button>
+          </div>
+        ) : undefined
+      }
     >
       {card && (
         <CardEditorBody
@@ -47,7 +86,6 @@ export function CardEditorModal() {
           card={card}
           boardCards={boardCards}
           boardThreads={boardThreads}
-          onClose={() => setEditingCardId(null)}
         />
       )}
     </Modal>
@@ -58,17 +96,13 @@ function CardEditorBody({
   card,
   boardCards,
   boardThreads,
-  onClose,
 }: {
   card: NoteCard;
   boardCards: NoteCard[];
   boardThreads: ThreadConnection[];
-  onClose: () => void;
 }) {
   const updateCard = useWorkspaceStore((s) => s.updateCard);
   const setCardsColor = useWorkspaceStore((s) => s.setCardsColor);
-  const duplicateCard = useWorkspaceStore((s) => s.duplicateCard);
-  const deleteCards = useWorkspaceStore((s) => s.deleteCards);
   const toggleTodoItem = useWorkspaceStore((s) => s.toggleTodoItem);
   const addTodoItem = useWorkspaceStore((s) => s.addTodoItem);
   const removeTodoItem = useWorkspaceStore((s) => s.removeTodoItem);
@@ -434,39 +468,6 @@ function CardEditorBody({
             </button>
           </div>
         )}
-      </div>
-
-      {/* Footer Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 pt-3 dark:border-stone-800">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => duplicateCard(card.id)}
-            className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:bg-[#24211e] dark:text-stone-200 dark:hover:bg-stone-800"
-          >
-            <CopyIcon className="h-3.5 w-3.5" />
-            Duplicate
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              deleteCards([card.id]);
-              onClose();
-            }}
-            className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
-          >
-            <TrashIcon className="h-3.5 w-3.5" />
-            Delete
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-lg bg-stone-900 px-4 py-1.5 text-xs font-medium text-white hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white"
-        >
-          Done
-        </button>
       </div>
     </div>
   );
