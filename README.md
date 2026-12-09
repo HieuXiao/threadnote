@@ -64,7 +64,7 @@ When researching complex topics or organizing long-term knowledge, linear text n
   - **Appearance**: Light/Dark theme, corkboard surface texture, default thread color, minimap, and shadow toggles.
   - **Trash**: retains deleted boards for **15 days** before permanent deletion, with one-click restore or permanent removal.
 
-> **Current Storage Status**: This phase focuses on the visual desktop workspace and interactions (data currently runs in-memory with the _Radiogenomics Research_ sample board). Local SQLite persistence and file storage inside the Data Directory will be implemented in the next phase.
+> **Current Storage Status**: This phase focuses on the visual desktop workspace and interactions (data currently runs in-memory). Local SQLite persistence and file storage inside the Data Directory will be implemented in the next phase.
 
 ---
 
@@ -156,7 +156,6 @@ threadnote/
 │   │   ├── threads/                # KonvaThreadLine & KonvaDraftThread
 │   │   └── toolbar/                # MainToolbar
 │   ├── features/
-│   │   ├── boards/                 # Sample Radiogenomics Research board data
 │   │   ├── connections/            # Catenary gravity geometry & ThreadEditorModal
 │   │   ├── notes/                  # CardEditorModal
 │   │   ├── search/                 # SearchPopover
@@ -166,7 +165,7 @@ threadnote/
 │   ├── services/                   # Tauri runtime & Explorer/storage service boundary
 │   ├── stores/                     # Zustand workspace store + undo/redo history
 │   ├── types/                      # Strict TypeScript domain contracts
-│   └── utils/                      # Geometry, styles, date, sample images
+│   └── utils/                      # Geometry, styles, date, ID helpers
 └── src-tauri/                      # Rust backend & Tauri 2 desktop configuration
     ├── capabilities/               # Least-privilege window permissions
     ├── icons/                      # Native desktop icon bundle

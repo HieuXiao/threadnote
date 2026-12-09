@@ -19,7 +19,7 @@ import { useContainerSize } from '@/hooks/useContainerSize';
 import { useCorkTexture } from '@/hooks/useCorkTexture';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { type ConnectionDraft, type MarqueeRect } from '@/types';
-import { CARD_COLOR_LIST } from '@/utils/cardStyles';
+import { CARD_COLOR_LIST, getCardDisplayTitle } from '@/utils/cardStyles';
 import {
   clampZoom,
   computeFitViewport,
@@ -608,7 +608,7 @@ export function WorkspaceCanvas() {
             <span>Image Note</span>
           </div>
           <div className="mt-1 text-xs font-semibold text-stone-900 dark:text-stone-100">
-            {previewedImageCard.title}
+            {getCardDisplayTitle(previewedImageCard)}
           </div>
           {previewedImageCard.imageCaption && (
             <div className="mt-0.5 text-[11px] font-medium text-stone-500 dark:text-stone-400">

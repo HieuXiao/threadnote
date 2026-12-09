@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 
-import { createSampleWorkspaceData } from '@/features/boards/sampleBoards';
 import { getInitialStorageSettings } from '@/services/storageSettingsService';
 import {
   type Board,
@@ -139,6 +138,7 @@ interface WorkspaceState {
   restoreBoardFromTrash: (boardId: string) => void;
   permanentlyDeleteBoard: (boardId: string) => void;
   emptyTrash: () => void;
+  purgeExpiredTrash: () => void;
 
   // Card actions
   addCard: (input: CreateCardInput) => string;
@@ -205,13 +205,6 @@ interface WorkspaceState {
   dismissToast: (id: string) => void;
 }
 
-const rawSample = createSampleWorkspaceData();
-const initialSample = purgeExpiredTrashedBoards(
-  rawSample.boards,
-  rawSample.cards,
-  rawSample.threads,
-);
-
 function cloneBoardSnapshot(
   boardId: string,
   cards: NoteCard[],
@@ -244,14 +237,11 @@ function defaultCardExtraFields(type: CardType): Partial<NoteCard> {
       };
     case 'todolist':
       return {
-        todoItems: [
-          { id: createId('todo'), text: 'Outline key research question', done: false },
-          { id: createId('todo'), text: 'Link supporting evidence cards', done: false },
-        ],
+        todoItems: [],
       };
     case 'code':
       return {
-        codeLanguage: 'TypeScript',
+        codeLanguage: '',
       };
     case 'doc':
     default:
@@ -260,11 +250,11 @@ function defaultCardExtraFields(type: CardType): Partial<NoteCard> {
 }
 
 export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
-  boards: initialSample.boards,
-  cards: initialSample.cards,
-  threads: initialSample.threads,
+  boards: [],
+  cards: [],
+  threads: [],
 
-  activeBoardId: rawSample.initialBoardId,
+  activeBoardId: '',
   sidebarCollapsed: false,
   settingsOpen: false,
   theme: readInitialTheme(),
@@ -275,9 +265,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   selectedCardIds: [],
   selectedThreadId: null,
 
-  viewports: {
-    [rawSample.initialBoardId]: { x: 20, y: 12, scale: 0.88 },
-  },
+  viewports: {},
   fitRequestNonce: 0,
 
   undoStack: [],
@@ -532,6 +520,9 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       };
     }),
 
+  purgeExpiredTrash: () =>
+    set((state) => purgeExpiredTrashedBoards(state.boards, state.cards, state.threads)),
+
   addCard: (input) => {
     const state = get();
     const boardId = state.activeBoardId;
@@ -548,8 +539,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       id: createId('card'),
       boardId,
       type: input.type,
-      title: input.title ?? meta.defaultTitle,
-      content: input.content ?? meta.defaultContent,
+      title: input.title ?? '',
+      content: input.content ?? '',
       x: input.x ?? fallbackX,
       y: input.y ?? fallbackY,
       width: input.width ?? meta.defaultWidth,
@@ -696,7 +687,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     const copy: NoteCard = {
       ...source,
       id: createId('card'),
-      title: `${source.title} (Copy)`,
+      title: source.title.trim() ? `${source.title} (Copy)` : '',
       x: source.x + 36,
       y: source.y + 36,
       todoItems: source.todoItems?.map((t) => ({ ...t, id: createId('todo') })),
@@ -785,7 +776,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       sourceCardId: input.sourceCardId,
       targetCardId: input.targetCardId,
       color: input.color ?? state.canvasPreferences.defaultThreadColor,
-      label: input.label ?? 'Related',
+      label: input.label ?? '',
       description: input.description ?? '',
       direction: input.direction ?? 'forward',
       layer: input.layer ?? 'behind',

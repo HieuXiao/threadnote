@@ -3,7 +3,11 @@ import { Modal } from '@/components/common/Modal';
 import { MAX_LABEL_POSITION, MIN_LABEL_POSITION } from '@/features/connections/threadGeometry';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { type ThreadDirection, type ThreadLayer } from '@/types';
-import { THREAD_COLOR_LIST, THREAD_DIRECTION_LABELS } from '@/utils/cardStyles';
+import {
+  getCardDisplayTitle,
+  THREAD_COLOR_LIST,
+  THREAD_DIRECTION_LABELS,
+} from '@/utils/cardStyles';
 
 const DIRECTIONS: ThreadDirection[] = ['forward', 'bidirectional', 'none'];
 
@@ -57,7 +61,9 @@ export function ThreadEditorModal() {
                 className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-left text-xs font-medium text-stone-800 hover:border-red-300 dark:border-stone-700 dark:bg-[#1d1b19] dark:text-stone-100"
               >
                 <PinIcon className="h-3 w-3 shrink-0 text-red-700 dark:text-red-400" />
-                <span className="truncate">{sourceCard?.title ?? 'Source'}</span>
+                <span className="truncate">
+                  {sourceCard ? getCardDisplayTitle(sourceCard) : 'Source'}
+                </span>
               </button>
               <button
                 type="button"
@@ -65,7 +71,9 @@ export function ThreadEditorModal() {
                 className="flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-left text-xs font-medium text-stone-800 hover:border-red-300 dark:border-stone-700 dark:bg-[#1d1b19] dark:text-stone-100"
               >
                 <PinIcon className="h-3 w-3 shrink-0 text-red-700 dark:text-red-400" />
-                <span className="truncate">{targetCard?.title ?? 'Target'}</span>
+                <span className="truncate">
+                  {targetCard ? getCardDisplayTitle(targetCard) : 'Target'}
+                </span>
               </button>
             </div>
           </div>

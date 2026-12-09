@@ -1,4 +1,10 @@
-import { type CardColor, type CardType, type ThreadColor, type ThreadDirection } from '@/types';
+import {
+  type CardColor,
+  type CardType,
+  type NoteCard,
+  type ThreadColor,
+  type ThreadDirection,
+} from '@/types';
 
 export interface CardColorPalette {
   id: CardColor;
@@ -125,8 +131,8 @@ export interface CardTypeMeta {
   defaultColor: CardColor;
   defaultWidth: number;
   defaultHeight: number;
-  defaultTitle: string;
-  defaultContent: string;
+  titlePlaceholder: string;
+  contentPlaceholder: string;
 }
 
 export const CARD_TYPE_META: Record<CardType, CardTypeMeta> = {
@@ -137,8 +143,8 @@ export const CARD_TYPE_META: Record<CardType, CardTypeMeta> = {
     defaultColor: 'cream',
     defaultWidth: 280,
     defaultHeight: 200,
-    defaultTitle: 'Untitled Doc',
-    defaultContent: 'Write your notes, document summary, or research findings here.',
+    titlePlaceholder: 'Untitled Doc',
+    contentPlaceholder: 'Write your notes, document summary, or research findings here.',
   },
   image: {
     type: 'image',
@@ -147,8 +153,8 @@ export const CARD_TYPE_META: Record<CardType, CardTypeMeta> = {
     defaultColor: 'cream',
     defaultWidth: 320,
     defaultHeight: 265,
-    defaultTitle: 'Pinned Image',
-    defaultContent: '',
+    titlePlaceholder: 'Pinned Image',
+    contentPlaceholder: 'Add notes about this image (shown when hovering for 2s)...',
   },
   code: {
     type: 'code',
@@ -157,8 +163,8 @@ export const CARD_TYPE_META: Record<CardType, CardTypeMeta> = {
     defaultColor: 'slate',
     defaultWidth: 310,
     defaultHeight: 225,
-    defaultTitle: 'Code Snippet',
-    defaultContent: '# Paste algorithm or script excerpt\ndef run_pipeline(data):\n    return data',
+    titlePlaceholder: 'Code Snippet',
+    contentPlaceholder: 'Paste algorithm, query, or code snippet here...',
   },
   todolist: {
     type: 'todolist',
@@ -167,10 +173,15 @@ export const CARD_TYPE_META: Record<CardType, CardTypeMeta> = {
     defaultColor: 'yellow',
     defaultWidth: 275,
     defaultHeight: 225,
-    defaultTitle: 'Todolist',
-    defaultContent: 'Track action items for this investigation.',
+    titlePlaceholder: 'Untitled Todolist',
+    contentPlaceholder: 'Optional notes for this checklist...',
   },
 };
+
+export function getCardDisplayTitle(card: Pick<NoteCard, 'title' | 'type'>): string {
+  const trimmed = card.title.trim();
+  return trimmed || CARD_TYPE_META[card.type].titlePlaceholder;
+}
 
 export interface ThreadColorToken {
   id: ThreadColor;

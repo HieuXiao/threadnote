@@ -428,10 +428,11 @@ export const KonvaNoteCard = memo(function KonvaNoteCard({
               y={68}
               width={innerWidth - 8}
               height={codeHeight - 14}
-              text={card.content}
+              text={card.content.trim() ? card.content : typeMeta.contentPlaceholder}
               fontSize={10.5}
               lineHeight={1.45}
               fill="#E7E5E4"
+              opacity={card.content.trim() ? 1 : 0.45}
               fontFamily="ui-monospace, SFMono-Regular, Consolas, monospace"
               ellipsis
               listening={false}
@@ -510,10 +511,12 @@ export const KonvaNoteCard = memo(function KonvaNoteCard({
               y={bodyTop}
               width={innerWidth}
               height={bodyHeight}
-              text={card.content}
+              text={card.content.trim() ? card.content : typeMeta.contentPlaceholder}
               fontSize={11.5}
               lineHeight={1.52}
               fill={palette.textSecondary}
+              opacity={card.content.trim() ? 1 : 0.48}
+              fontStyle={card.content.trim() ? 'normal' : 'italic'}
               fontFamily="Inter, Segoe UI, system-ui, sans-serif"
               ellipsis
               listening={false}
@@ -614,10 +617,11 @@ export const KonvaNoteCard = memo(function KonvaNoteCard({
             x={10}
             y={9}
             width={Math.max(40, card.width / 2 - 22)}
-            text={card.title}
+            text={card.title.trim() ? card.title : typeMeta.titlePlaceholder}
             fontSize={11.5}
-            fontStyle="700"
+            fontStyle={card.title.trim() ? '700' : 'italic'}
             fill={palette.textPrimary}
+            opacity={card.title.trim() ? 1 : 0.5}
             fontFamily="Inter, Segoe UI, system-ui, sans-serif"
             ellipsis
             wrap="none"
@@ -640,10 +644,11 @@ export const KonvaNoteCard = memo(function KonvaNoteCard({
               x={16}
               y={28}
               width={card.width - (card.type === 'code' || card.type === 'todolist' ? 98 : 42)}
-              text={card.title}
+              text={card.title.trim() ? card.title : typeMeta.titlePlaceholder}
               fontSize={13.5}
-              fontStyle="700"
+              fontStyle={card.title.trim() ? '700' : 'italic'}
               fill={palette.textPrimary}
+              opacity={card.title.trim() ? 1 : 0.5}
               fontFamily="Inter, Segoe UI, system-ui, sans-serif"
               ellipsis
               wrap="none"

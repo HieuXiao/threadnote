@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 
 import { CloseIcon, SearchIcon, ThreadConnectIcon } from '@/components/common/Icons';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
-import { CARD_COLORS, CARD_TYPE_META } from '@/utils/cardStyles';
+import { CARD_COLORS, CARD_TYPE_META, getCardDisplayTitle } from '@/utils/cardStyles';
 
 interface SearchPopoverProps {
   open: boolean;
@@ -87,7 +87,7 @@ export function SearchPopover({ open, onClose }: SearchPopoverProps) {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-xs font-medium text-stone-900 dark:text-stone-100">
-                            {card.title}
+                            {getCardDisplayTitle(card)}
                           </span>
                           <span className="shrink-0 rounded bg-stone-100 px-1.5 py-0.5 text-[10px] text-stone-500 dark:bg-stone-800 dark:text-stone-400">
                             {CARD_TYPE_META[card.type].shortLabel}

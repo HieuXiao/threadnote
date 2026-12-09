@@ -16,7 +16,12 @@ export function WorkspaceLayout() {
   const boards = useWorkspaceStore((s) => s.boards);
   const theme = useWorkspaceStore((s) => s.theme);
   const createBoard = useWorkspaceStore((s) => s.createBoard);
+  const purgeExpiredTrash = useWorkspaceStore((s) => s.purgeExpiredTrash);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    purgeExpiredTrash();
+  }, [purgeExpiredTrash]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -49,11 +54,11 @@ export function WorkspaceLayout() {
             <div className="rounded-2xl border border-stone-200 bg-[#fdfcf9] p-8 shadow-sm dark:border-stone-800 dark:bg-[#1d1b19]">
               <BoardIcon className="mx-auto h-9 w-9 text-stone-400 dark:text-stone-500" />
               <h2 className="mt-3 text-base font-semibold text-stone-900 dark:text-stone-100">
-                No active corkboards
+                Welcome to ThreadNote
               </h2>
-              <p className="mt-1 max-w-xs text-xs text-stone-500 dark:text-stone-400">
-                Create a new board to start pinning notes and threads, or restore one from Trash in
-                Settings.
+              <p className="mt-1 max-w-xs text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                Create your first corkboard to start pinning docs, images, code snippets, and
+                todolists.
               </p>
               <button
                 type="button"

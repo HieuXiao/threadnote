@@ -400,7 +400,7 @@ export function Sidebar() {
         {!sidebarCollapsed && (
           <div className="mt-1 rounded-lg border border-stone-200/80 bg-[#fdfcf9] px-2.5 py-2 dark:border-stone-800 dark:bg-[#1d1b19]">
             <div className="flex items-center justify-between text-[10px] font-medium text-stone-600 dark:text-stone-300">
-              <span>Mock Session</span>
+              <span>Local Session</span>
               <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
                 In-Memory
               </span>

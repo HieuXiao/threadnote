@@ -4,12 +4,17 @@ import { CloseIcon, CopyIcon, PlusIcon, TrashIcon } from '@/components/common/Ic
 import { Modal } from '@/components/common/Modal';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 import { type CardType, type NoteCard, type ThreadConnection } from '@/types';
-import { CARD_COLOR_LIST, CARD_TYPE_META, THREAD_COLORS } from '@/utils/cardStyles';
+import {
+  CARD_COLOR_LIST,
+  CARD_TYPE_META,
+  getCardDisplayTitle,
+  THREAD_COLORS,
+} from '@/utils/cardStyles';
 
 const CARD_TYPES: CardType[] = ['doc', 'image', 'code', 'todolist'];
 
 const INPUT_CLASS =
-  'w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-800 focus:border-red-700 focus:outline-none dark:border-stone-700 dark:bg-[#161514] dark:text-stone-100';
+  'w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:border-red-700 focus:outline-none dark:border-stone-700 dark:bg-[#161514] dark:text-stone-100 dark:placeholder:text-stone-500';
 
 export function CardEditorModal() {
   const editingCardId = useWorkspaceStore((s) => s.editingCardId);
@@ -124,8 +129,9 @@ function CardEditorBody({
             type="text"
             value={card.title}
             autoFocus
+            placeholder={CARD_TYPE_META[card.type].titlePlaceholder}
             onChange={(e) => updateCard(card.id, { title: e.target.value })}
-            className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-900 focus:border-red-700 focus:outline-none dark:border-stone-700 dark:bg-[#161514] dark:text-stone-100"
+            className="mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-900 placeholder:font-normal placeholder:text-stone-400 focus:border-red-700 focus:outline-none dark:border-stone-700 dark:bg-[#161514] dark:text-stone-100 dark:placeholder:text-stone-500"
           />
         </div>
         <div>
@@ -205,8 +211,9 @@ function CardEditorBody({
           id="modal-card-body"
           rows={card.type === 'code' ? 7 : card.type === 'image' ? 3 : 5}
           value={card.content}
+          placeholder={CARD_TYPE_META[card.type].contentPlaceholder}
           onChange={(e) => updateCard(card.id, { content: e.target.value })}
-          className={`mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm leading-relaxed text-stone-800 focus:border-red-700 focus:outline-none dark:border-stone-700 dark:bg-[#161514] dark:text-stone-100 ${
+          className={`mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm leading-relaxed text-stone-800 placeholder:text-stone-400 focus:border-red-700 focus:outline-none dark:border-stone-700 dark:bg-[#161514] dark:text-stone-100 dark:placeholder:text-stone-500 ${
             card.type === 'code' ? 'font-mono text-xs' : ''
           }`}
         />
@@ -376,7 +383,7 @@ function CardEditorBody({
                   className="min-w-0 flex-1 text-left"
                 >
                   <div className="truncate text-xs font-medium text-stone-800 hover:text-red-700 dark:text-stone-100 dark:hover:text-red-400">
-                    {otherCard.title}
+                    {getCardDisplayTitle(otherCard)}
                   </div>
                   <div className="flex items-center gap-1.5 text-[10px] text-stone-500 dark:text-stone-400">
                     <span
@@ -409,7 +416,7 @@ function CardEditorBody({
               <option value="">Connect to another card...</option>
               {connectableCards.map((target) => (
                 <option key={target.id} value={target.id}>
-                  {target.title}
+                  {getCardDisplayTitle(target)}
                 </option>
               ))}
             </select>
