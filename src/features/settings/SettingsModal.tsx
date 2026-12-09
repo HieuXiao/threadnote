@@ -12,7 +12,6 @@ import {
 } from '@/components/common/Icons';
 import { Modal } from '@/components/common/Modal';
 import {
-  getPlannedDirectorySubfolders,
   openDataDirectoryInExplorer,
   pickDataDirectoryViaExplorer,
 } from '@/services/storageSettingsService';
@@ -64,12 +63,8 @@ export function SettingsModal() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('storage');
   const [isPickingDir, setIsPickingDir] = useState(false);
   const [isOpeningDir, setIsOpeningDir] = useState(false);
-  const [statusNotice, setStatusNotice] = useState<{
-    tone: 'info' | 'error';
-    text: string;
-  } | null>(null);
+  const [errorNotice, setErrorNotice] = useState<string | null>(null);
 
-  const plannedFolders = getPlannedDirectorySubfolders();
   const activeBoardCount = useMemo(() => boards.filter((b) => !b.isTrashed).length, [boards]);
   const trashedBoards = useMemo(() => boards.filter((b) => b.isTrashed), [boards]);
 
@@ -81,16 +76,13 @@ export function SettingsModal() {
         return;
       }
       if (!result.ok) {
-        setStatusNotice({ tone: 'error', text: result.message });
+        setErrorNotice(result.message);
         pushToast(result.message, 'warning');
         return;
       }
       if (result.selectedPath) {
         setDataDirectory(result.selectedPath);
-        setStatusNotice({
-          tone: 'info',
-          text: `Data Directory set to "${result.selectedPath}". Note: SQLite data persistence will be connected in the storage phase.`,
-        });
+        setErrorNotice(null);
         pushToast('Data Directory updated via Explorer', 'success');
       }
     } finally {
@@ -103,12 +95,11 @@ export function SettingsModal() {
     try {
       const result = await openDataDirectoryInExplorer(storageSettings.dataDirectory);
       if (!result.ok) {
-        setStatusNotice({ tone: 'error', text: result.message });
+        setErrorNotice(result.message);
         pushToast(result.message, 'warning');
         return;
       }
-      setStatusNotice({ tone: 'info', text: result.message });
-      pushToast('Opened Data Directory in Explorer', 'info');
+      setErrorNotice(null);
     } finally {
       setIsOpeningDir(false);
     }
@@ -222,15 +213,9 @@ export function SettingsModal() {
                   </button>
                 </div>
 
-                {statusNotice && (
-                  <div
-                    className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
-                      statusNotice.tone === 'error'
-                        ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
-                        : 'border-stone-200 bg-white text-stone-600 dark:border-stone-700 dark:bg-[#1d1b19] dark:text-stone-300'
-                    }`}
-                  >
-                    {statusNotice.text}
+                {errorNotice && (
+                  <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                    {errorNotice}
                   </div>
                 )}
               </div>
@@ -241,28 +226,6 @@ export function SettingsModal() {
                 <StorageMetric label="Note Cards" value={String(cards.length)} />
                 <StorageMetric label="Threads" value={String(threads.length)} />
                 <StorageMetric label="Session Mode" value="In-Memory" />
-              </div>
-
-              {/* Planned Directory Structure */}
-              <div>
-                <div className="text-[10px] font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">
-                  Planned Local-First Directory Layout
-                </div>
-                <div className="mt-2 divide-y divide-stone-100 overflow-hidden rounded-lg border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-[#161514]">
-                  {plannedFolders.map((folder) => (
-                    <div
-                      key={folder.category}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
-                    >
-                      <code className="font-mono font-medium text-stone-800 dark:text-stone-200">
-                        {folder.relativePath}/
-                      </code>
-                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
-                        {folder.purpose}
-                      </span>
-                    </div>
-                  ))}
-                </div>
               </div>
             </div>
           )}

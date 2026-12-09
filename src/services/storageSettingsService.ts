@@ -2,7 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 
 import { isTauriRuntime } from '@/services/runtime';
-import { DATA_DIRECTORY_LAYOUT, type StorageCategory, type StorageSettingsState } from '@/types';
+import { type StorageSettingsState } from '@/types';
 
 /**
  * Storage Settings Service Boundary.
@@ -59,55 +59,6 @@ export function getInitialStorageSettings(): StorageSettingsState {
     dataDirectory: readSavedDataDirectory(),
     isPersistenceConnected: false,
   };
-}
-
-export function getPlannedDirectorySubfolders(): Array<{
-  category: StorageCategory;
-  relativePath: string;
-  purpose: string;
-}> {
-  return [
-    {
-      category: 'database',
-      relativePath: DATA_DIRECTORY_LAYOUT.database,
-      purpose: 'SQLite index, graph edges, and workspace metadata (planned)',
-    },
-    {
-      category: 'boards',
-      relativePath: DATA_DIRECTORY_LAYOUT.boards,
-      purpose: 'Board-level metadata and canvas viewport snapshots (planned)',
-    },
-    {
-      category: 'notes',
-      relativePath: DATA_DIRECTORY_LAYOUT.notes,
-      purpose: 'Structured note payloads and long-form content (planned)',
-    },
-    {
-      category: 'images',
-      relativePath: DATA_DIRECTORY_LAYOUT.images,
-      purpose: 'Imported scans, screenshots, and visual media (planned)',
-    },
-    {
-      category: 'documents',
-      relativePath: DATA_DIRECTORY_LAYOUT.documents,
-      purpose: 'Attached PDFs, CSV datasets, and research files (planned)',
-    },
-    {
-      category: 'attachments',
-      relativePath: DATA_DIRECTORY_LAYOUT.attachments,
-      purpose: 'General binary attachments linked to cards (planned)',
-    },
-    {
-      category: 'backups',
-      relativePath: DATA_DIRECTORY_LAYOUT.backups,
-      purpose: 'Local point-in-time snapshots and manual backups (planned)',
-    },
-    {
-      category: 'config',
-      relativePath: DATA_DIRECTORY_LAYOUT.config,
-      purpose: 'Portable workspace settings and preferences (planned)',
-    },
-  ];
 }
 
 /**
