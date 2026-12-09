@@ -12,7 +12,6 @@ import {
   SunIcon,
   TrashIcon,
 } from '@/components/common/Icons';
-import { isTauriRuntime } from '@/services/runtime';
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 
 export function Sidebar() {
@@ -50,8 +49,6 @@ export function Sidebar() {
 
   const activeBoards = useMemo(() => boards.filter((b) => !b.isTrashed), [boards]);
   const trashedCount = useMemo(() => boards.filter((b) => b.isTrashed).length, [boards]);
-
-  const runtimeLabel = isTauriRuntime() ? 'Tauri Desktop' : 'Dev Server';
 
   const commitRename = (boardId: string) => {
     if (renameDraft.trim()) {
@@ -345,8 +342,8 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* Footer: Settings Modal + Theme Toggle + Runtime */}
-      <div className="space-y-1 border-t border-stone-200/80 p-2 dark:border-stone-800">
+      {/* Footer: Settings Modal + Theme Toggle */}
+      <div className="border-t border-stone-200/80 p-2 dark:border-stone-800">
         <div className={`flex items-center gap-1 ${sidebarCollapsed ? 'flex-col' : ''}`}>
           <button
             type="button"
@@ -396,20 +393,6 @@ export function Sidebar() {
             )}
           </button>
         </div>
-
-        {!sidebarCollapsed && (
-          <div className="mt-1 rounded-lg border border-stone-200/80 bg-[#fdfcf9] px-2.5 py-2 dark:border-stone-800 dark:bg-[#1d1b19]">
-            <div className="flex items-center justify-between text-[10px] font-medium text-stone-600 dark:text-stone-300">
-              <span>Local Session</span>
-              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800 dark:bg-amber-950/80 dark:text-amber-300">
-                In-Memory
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-[10px] text-stone-400 dark:text-stone-500">
-              {runtimeLabel}
-            </p>
-          </div>
-        )}
       </div>
     </aside>
   );
