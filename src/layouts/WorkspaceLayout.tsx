@@ -14,7 +14,6 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore';
 export function WorkspaceLayout() {
   const activeBoardId = useWorkspaceStore((s) => s.activeBoardId);
   const boards = useWorkspaceStore((s) => s.boards);
-  const theme = useWorkspaceStore((s) => s.theme);
   const createBoard = useWorkspaceStore((s) => s.createBoard);
   const purgeExpiredTrash = useWorkspaceStore((s) => s.purgeExpiredTrash);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -22,11 +21,6 @@ export function WorkspaceLayout() {
   useEffect(() => {
     purgeExpiredTrash();
   }, [purgeExpiredTrash]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
 
   const handleFocusSearch = useCallback(() => {
     searchInputRef.current?.focus();

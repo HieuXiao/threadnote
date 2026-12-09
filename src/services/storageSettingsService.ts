@@ -15,11 +15,21 @@ import { DATA_DIRECTORY_LAYOUT, type StorageCategory, type StorageSettingsState 
 
 const DATA_DIR_STORAGE_KEY = 'threadnote.dataDirectory';
 
+/** Default Windows drive root shown when first choosing a storage location. */
+export const DEFAULT_DATA_ROOT = 'C:\\';
+/** Suggested initial Data Directory path on drive C:\ for first-time setup. */
+export const DEFAULT_DATA_DIRECTORY = 'C:\\ThreadNoteData';
+
 export interface DirectoryActionResult {
   ok: boolean;
   cancelled?: boolean;
   message: string;
   selectedPath?: string;
+}
+
+function isAbsoluteFilePath(value: string): boolean {
+  // Matches Windows drive paths (e.g. C:\ or C:\Folder), UNC paths (\\server\share), or POSIX (/...)
+  return /^[a-zA-Z]:[\\/]/.test(value) || value.startsWith('\\\\') || value.startsWith('/');
 }
 
 function readSavedDataDirectory(): string {
@@ -102,10 +112,14 @@ export function getPlannedDirectorySubfolders(): Array<{
 
 /**
  * Opens the native OS File Explorer folder picker via Tauri 2 Dialog Plugin.
+ * Defaults to drive C:\ when no starting directory is provided.
  */
 export async function pickDataDirectoryViaExplorer(
   currentPath?: string,
+  options: { persist?: boolean } = {},
 ): Promise<DirectoryActionResult> {
+  const { persist = true } = options;
+
   if (!isTauriRuntime()) {
     return {
       ok: false,
@@ -114,12 +128,15 @@ export async function pickDataDirectoryViaExplorer(
     };
   }
 
+  const startPath =
+    currentPath && currentPath.trim().length > 0 ? currentPath.trim() : DEFAULT_DATA_ROOT;
+
   try {
     const selected = await open({
       directory: true,
       multiple: false,
       title: 'Select ThreadNote Data Directory',
-      defaultPath: currentPath && currentPath.trim().length > 0 ? currentPath : undefined,
+      defaultPath: startPath,
     });
 
     if (selected === null) {
@@ -139,7 +156,9 @@ export async function pickDataDirectoryViaExplorer(
       };
     }
 
-    saveDataDirectoryPointer(folderPath);
+    if (persist) {
+      saveDataDirectoryPointer(folderPath);
+    }
     return {
       ok: true,
       selectedPath: folderPath,
@@ -152,6 +171,54 @@ export async function pickDataDirectoryViaExplorer(
       message: `Could not open Explorer folder dialog: ${detail}`,
     };
   }
+}
+
+/**
+ * Validates and prepares (creates if needed in Tauri Desktop) the user-confirmed Data Directory,
+ * then persists the selected directory pointer so ThreadNote unlocks the workspace.
+ */
+export async function confirmAndPrepareDataDirectory(
+  targetPath: string,
+): Promise<DirectoryActionResult> {
+  const trimmed = targetPath.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      message: 'Please choose a Data Directory before continuing.',
+    };
+  }
+
+  if (!isAbsoluteFilePath(trimmed)) {
+    return {
+      ok: false,
+      message: `Please enter or select a full folder path (for example, ${DEFAULT_DATA_DIRECTORY}).`,
+    };
+  }
+
+  if (isTauriRuntime()) {
+    try {
+      const resolvedPath = await invoke<string>('ensure_data_directory', { path: trimmed });
+      saveDataDirectoryPointer(resolvedPath);
+      return {
+        ok: true,
+        selectedPath: resolvedPath,
+        message: `Data Directory ready at "${resolvedPath}".`,
+      };
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      return {
+        ok: false,
+        message: detail,
+      };
+    }
+  }
+
+  saveDataDirectoryPointer(trimmed);
+  return {
+    ok: true,
+    selectedPath: trimmed,
+    message: `Data Directory set to "${trimmed}".`,
+  };
 }
 
 /**
