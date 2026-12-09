@@ -23,6 +23,8 @@ export interface NoteCard {
   updatedAt: string;
   // Type-specific fields
   imageUrl?: string;
+  /** Relative asset path inside the board folder (e.g. "assets/scan-a1b2c3.png"). */
+  imageAsset?: string;
   imageCaption?: string;
   documentName?: string;
   documentFormat?: string;

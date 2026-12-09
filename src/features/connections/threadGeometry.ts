@@ -6,9 +6,7 @@ export const MAX_LABEL_POSITION = 0.88;
 export interface ThreadCurveGeometry {
   start: Point;
   end: Point;
-  midpoint: Point;
   points: Point[];
-  svgPath: string;
   /** Angle in degrees near target for directional chevron. */
   forwardAngleDeg: number;
   /** Point near target for forward chevron. */
@@ -21,7 +19,7 @@ export interface ThreadCurveGeometry {
   sampledPoints: number[];
 }
 
-export function clampLabelPosition(t: number): number {
+function clampLabelPosition(t: number): number {
   return Math.min(MAX_LABEL_POSITION, Math.max(MIN_LABEL_POSITION, t));
 }
 
@@ -168,12 +166,10 @@ export function computeThreadCurve(
   }
 
   const sampledPoints: number[] = [];
-  const pathParts: string[] = [];
   for (let i = 0; i < pts.length; i += 1) {
     const pt = pts[i];
     if (!pt) continue;
     sampledPoints.push(pt.x, pt.y);
-    pathParts.push(`${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
   }
 
   const midpoint = evaluateCurveAt(pts, 0.5);
@@ -195,9 +191,7 @@ export function computeThreadCurve(
   return {
     start,
     end,
-    midpoint,
     points: pts,
-    svgPath: pathParts.join(' '),
     forwardAngleDeg,
     forwardMarker: fwdCurr,
     backwardAngleDeg,

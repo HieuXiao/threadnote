@@ -64,7 +64,7 @@ When researching complex topics or organizing long-term knowledge, linear text n
   - **Appearance**: Light/Dark theme, corkboard surface texture, default thread color, minimap, and shadow toggles.
   - **Trash**: retains deleted boards for **15 days** before permanent deletion, with one-click restore or permanent removal.
 
-> **Current Storage Status**: This phase focuses on the visual desktop workspace and interactions (data currently runs in-memory). Local SQLite persistence and file storage inside the Data Directory will be implemented in the next phase.
+> **Local-First Per-Board Storage**: Every board is automatically saved inside its own folder under `<DataDirectory>/boards/<Board Name>/` with a readable `README.md`, individual Markdown notes in `notes/*.md`, real image files in `assets/`, and structured `board.json` layout metadata. Trashed boards are moved to `<DataDirectory>/trash/`.
 
 ---
 
@@ -159,7 +159,7 @@ threadnote/
 │   │   ├── connections/            # Catenary gravity geometry & ThreadEditorModal
 │   │   ├── notes/                  # CardEditorModal
 │   │   ├── search/                 # SearchPopover
-│   │   └── settings/               # SettingsModal (Data Storage, Theme, Trash, Shortcuts)
+│   │   └── settings/               # DataDirectorySetupScreen & SettingsModal (Data Storage, Theme, Trash)
 │   ├── hooks/                      # useContainerSize, useCorkTexture, useKeyboardShortcuts
 │   ├── layouts/                    # WorkspaceLayout
 │   ├── services/                   # Tauri runtime & Explorer/storage service boundary

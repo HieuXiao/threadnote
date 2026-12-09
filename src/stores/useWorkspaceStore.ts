@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { getInitialStorageSettings } from '@/services/storageSettingsService';
+import { type PersistedWorkspaceSnapshot } from '@/services/workspacePersistenceService';
 import {
   type Board,
   type CanvasBackground,
@@ -115,9 +116,17 @@ interface WorkspaceState {
   // Preferences & storage
   canvasPreferences: CanvasPreferences;
   storageSettings: StorageSettingsState;
+  isWorkspaceLoaded: boolean;
+  saveStatus: 'idle' | 'saving' | 'saved' | 'error';
+  storageError: string | null;
 
   // Toasts
   toasts: ToastMessage[];
+
+  // Persistence lifecycle actions
+  setWorkspaceLoading: () => void;
+  hydrateWorkspace: (snapshot: PersistedWorkspaceSnapshot) => boolean;
+  setSaveStatus: (status: 'idle' | 'saving' | 'saved' | 'error', error?: string | null) => void;
 
   // Navigation & Modal actions
   openBoard: (boardId: string) => void;
@@ -278,8 +287,58 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
     showPinShadows: true,
   },
   storageSettings: getInitialStorageSettings(),
+  isWorkspaceLoaded: false,
+  saveStatus: 'idle',
+  storageError: null,
 
   toasts: [],
+
+  setWorkspaceLoading: () =>
+    set({
+      isWorkspaceLoaded: false,
+      saveStatus: 'idle',
+      storageError: null,
+    }),
+
+  hydrateWorkspace: (snapshot) => {
+    const purged = purgeExpiredTrashedBoards(snapshot.boards, snapshot.cards, snapshot.threads);
+    const hadExpiredTrash = purged.boards.length !== snapshot.boards.length;
+
+    const validActive = purged.boards.some(
+      (b) => b.id === snapshot.activeBoardId && !b.isTrashed,
+    )
+      ? snapshot.activeBoardId
+      : (purged.boards.find((b) => !b.isTrashed)?.id ?? '');
+
+    set((state) => ({
+      boards: purged.boards,
+      cards: purged.cards,
+      threads: purged.threads,
+      viewports: snapshot.viewports,
+      activeBoardId: validActive,
+      canvasPreferences: snapshot.canvasPreferences
+        ? { ...state.canvasPreferences, ...snapshot.canvasPreferences }
+        : state.canvasPreferences,
+      selectedCardIds: [],
+      selectedThreadId: null,
+      editingCardId: null,
+      editingThreadId: null,
+      searchQuery: '',
+      undoStack: [],
+      redoStack: [],
+      isWorkspaceLoaded: true,
+      saveStatus: 'saved',
+      storageError: null,
+    }));
+
+    return hadExpiredTrash;
+  },
+
+  setSaveStatus: (saveStatus, error = null) =>
+    set({
+      saveStatus,
+      storageError: error,
+    }),
 
   openBoard: (boardId) =>
     set((state) => {
@@ -400,6 +459,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
           ...c,
           id: nextCardId,
           boardId: newBoardId,
+          imageAsset: undefined,
           todoItems: c.todoItems
             ? c.todoItems.map((t) => ({ ...t, id: createId('todo') }))
             : undefined,
@@ -574,7 +634,19 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
   updateCard: (cardId, patch) => {
     const now = new Date().toISOString();
     set((state) => ({
-      cards: state.cards.map((c) => (c.id === cardId ? { ...c, ...patch, updatedAt: now } : c)),
+      cards: state.cards.map((c) => {
+        if (c.id !== cardId) return c;
+        const imageChanged =
+          patch.imageUrl !== undefined &&
+          patch.imageUrl !== c.imageUrl &&
+          patch.imageAsset === undefined;
+        return {
+          ...c,
+          ...patch,
+          ...(imageChanged ? { imageAsset: undefined } : {}),
+          updatedAt: now,
+        };
+      }),
       boards: state.boards.map((b) =>
         b.id === state.activeBoardId ? { ...b, updatedAt: now } : b,
       ),
@@ -690,6 +762,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set, get) => ({
       title: source.title.trim() ? `${source.title} (Copy)` : '',
       x: source.x + 36,
       y: source.y + 36,
+      imageAsset: undefined,
       todoItems: source.todoItems?.map((t) => ({ ...t, id: createId('todo') })),
       createdAt: now,
       updatedAt: now,

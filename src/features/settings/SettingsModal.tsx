@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import {
   ExternalLinkIcon,
   FolderIcon,
-  GridIcon,
   MoonIcon,
   RestoreIcon,
   SettingsIcon,
@@ -11,6 +10,7 @@ import {
   TrashIcon,
 } from '@/components/common/Icons';
 import { Modal } from '@/components/common/Modal';
+import { flushPendingWorkspaceSave } from '@/hooks/useWorkspacePersistence';
 import {
   openDataDirectoryInExplorer,
   pickDataDirectoryViaExplorer,
@@ -20,24 +20,7 @@ import { type CanvasBackground, type ThemeMode, TRASH_RETENTION_DAYS } from '@/t
 import { THREAD_COLOR_LIST } from '@/utils/cardStyles';
 import { formatDateShort } from '@/utils/date';
 
-type SettingsTab = 'storage' | 'appearance' | 'trash' | 'shortcuts';
-
-const SHORTCUTS = [
-  { keys: 'Hold Title Header', desc: 'Drag and reposition a note card' },
-  { keys: 'Click Card Body', desc: 'Open note details to edit title, content & color' },
-  { keys: 'Hover Image (2s)', desc: 'Preview notes attached to an Image card' },
-  { keys: 'Drag Pushpin', desc: 'Pin a visual thread between two cards' },
-  { keys: 'Drag Thread Label', desc: 'Slide a thread note along the string' },
-  { keys: 'Click Thread', desc: 'Edit thread label, layer, color & direction' },
-  { keys: '2-Finger Swipe', desc: 'Pan the corkboard canvas on touchpad' },
-  { keys: '2-Finger Pinch', desc: 'Zoom in / out smoothly on touchpad (or Ctrl + Scroll)' },
-  { keys: 'Drag Empty Board', desc: 'Pan the corkboard with mouse (or hold Space)' },
-  { keys: 'Shift + Drag', desc: 'Box-select multiple cards (marquee)' },
-  { keys: 'Ctrl + K', desc: 'Focus board search bar' },
-  { keys: 'Ctrl + Z / Ctrl + Y', desc: 'Undo / Redo canvas changes' },
-  { keys: 'Ctrl + 0', desc: 'Fit entire board to screen' },
-  { keys: 'Delete / Backspace', desc: 'Delete selected card(s) or thread' },
-];
+type SettingsTab = 'storage' | 'appearance' | 'trash';
 
 export function SettingsModal() {
   const settingsOpen = useWorkspaceStore((s) => s.settingsOpen);
@@ -49,6 +32,8 @@ export function SettingsModal() {
   const boards = useWorkspaceStore((s) => s.boards);
   const cards = useWorkspaceStore((s) => s.cards);
   const threads = useWorkspaceStore((s) => s.threads);
+  const saveStatus = useWorkspaceStore((s) => s.saveStatus);
+  const storageError = useWorkspaceStore((s) => s.storageError);
 
   const setDataDirectory = useWorkspaceStore((s) => s.setDataDirectory);
   const setCanvasBackground = useWorkspaceStore((s) => s.setCanvasBackground);
@@ -81,6 +66,7 @@ export function SettingsModal() {
         return;
       }
       if (result.selectedPath) {
+        await flushPendingWorkspaceSave();
         setDataDirectory(result.selectedPath);
         setErrorNotice(null);
         pushToast('Data Directory updated via Explorer', 'success');
@@ -109,12 +95,27 @@ export function SettingsModal() {
     <Modal
       open={settingsOpen}
       title="Settings"
-      subtitle="Manage Data Storage, Light/Dark appearance, Trash recovery, and shortcuts."
+      subtitle="Manage Data Storage, Light/Dark appearance, and Trash recovery."
       onClose={() => setSettingsOpen(false)}
       maxWidthClass="max-w-3xl"
-      bodyClassName="p-0"
+      bodyClassName="min-h-0 flex-1 overflow-hidden p-0"
+      footer={
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400">
+            <SettingsIcon className="h-3.5 w-3.5" />
+            <span>ThreadNote Desktop v0.1.0</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(false)}
+            className="rounded-lg bg-stone-900 px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white"
+          >
+            Done
+          </button>
+        </div>
+      }
     >
-      <div className="flex h-[540px] max-h-[76vh] flex-col sm:flex-row">
+      <div className="flex h-[500px] max-h-[68vh] flex-col sm:flex-row">
         {/* Left Navigation Rail */}
         <nav
           className="flex shrink-0 flex-row gap-1 border-b border-stone-200/80 bg-[#f6f4ef] p-2.5 sm:w-48 sm:flex-col sm:border-r sm:border-b-0 dark:border-stone-800 dark:bg-[#161514]"
@@ -145,32 +146,15 @@ export function SettingsModal() {
             badge={trashedBoards.length || undefined}
             onClick={() => setActiveTab('trash')}
           />
-          <TabButton
-            active={activeTab === 'shortcuts'}
-            icon={<GridIcon className="h-4 w-4" />}
-            label="Shortcuts"
-            onClick={() => setActiveTab('shortcuts')}
-          />
         </nav>
 
         {/* Right Tab Content */}
         <div className="flex-1 overflow-y-auto p-5">
           {activeTab === 'storage' && (
             <div className="space-y-5">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-                    Data Directory
-                  </h3>
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/60 dark:text-amber-300">
-                    SQLite Persistence Pending
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
-                  Choose a folder on your computer via Windows Explorer where ThreadNote will store
-                  your SQLite database, boards, notes, and attachments.
-                </p>
-              </div>
+              <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
+                Data Directory
+              </h3>
 
               {/* Current Directory & Explorer Actions */}
               <div className="rounded-xl border border-stone-200 bg-[#f6f4ef] p-4 dark:border-stone-800 dark:bg-[#161514]">
@@ -213,9 +197,9 @@ export function SettingsModal() {
                   </button>
                 </div>
 
-                {errorNotice && (
+                {(errorNotice ?? storageError) && (
                   <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                    {errorNotice}
+                    {errorNotice ?? storageError}
                   </div>
                 )}
               </div>
@@ -225,7 +209,16 @@ export function SettingsModal() {
                 <StorageMetric label="Active Boards" value={String(activeBoardCount)} />
                 <StorageMetric label="Note Cards" value={String(cards.length)} />
                 <StorageMetric label="Threads" value={String(threads.length)} />
-                <StorageMetric label="Session Mode" value="In-Memory" />
+                <StorageMetric
+                  label="Storage"
+                  value={
+                    saveStatus === 'saving'
+                      ? 'Saving...'
+                      : saveStatus === 'error'
+                        ? 'Save Error'
+                        : 'Synced'
+                  }
+                />
               </div>
             </div>
           )}
@@ -457,49 +450,7 @@ export function SettingsModal() {
               )}
             </div>
           )}
-
-          {activeTab === 'shortcuts' && (
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold text-stone-900 dark:text-stone-100">
-                  Keyboard & Canvas Shortcuts
-                </h3>
-                <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
-                  Navigate, multi-select, move, and thread cards quickly on desktop.
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                {SHORTCUTS.map((item) => (
-                  <div
-                    key={item.keys}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-stone-200/80 bg-[#f6f4ef] px-3 py-2 text-xs dark:border-stone-800 dark:bg-[#161514]"
-                  >
-                    <span className="text-stone-600 dark:text-stone-300">{item.desc}</span>
-                    <kbd className="shrink-0 rounded border border-stone-300 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-stone-700 dark:border-stone-700 dark:bg-[#24211e] dark:text-stone-200">
-                      {item.keys}
-                    </kbd>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
-      </div>
-
-      {/* Modal Footer */}
-      <div className="flex items-center justify-between border-t border-stone-200/80 bg-[#f6f4ef] px-5 py-3 dark:border-stone-800 dark:bg-[#161514]">
-        <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400">
-          <SettingsIcon className="h-3.5 w-3.5" />
-          <span>ThreadNote Desktop v0.1.0</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setSettingsOpen(false)}
-          className="rounded-lg bg-stone-900 px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-950 dark:hover:bg-white"
-        >
-          Done
-        </button>
       </div>
     </Modal>
   );

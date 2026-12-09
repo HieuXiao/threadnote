@@ -41,7 +41,7 @@ function readSavedDataDirectory(): string {
   }
 }
 
-export function saveDataDirectoryPointer(path: string): void {
+function saveDataDirectoryPointer(path: string): void {
   if (typeof window === 'undefined') return;
   try {
     if (path) {
@@ -57,7 +57,6 @@ export function saveDataDirectoryPointer(path: string): void {
 export function getInitialStorageSettings(): StorageSettingsState {
   return {
     dataDirectory: readSavedDataDirectory(),
-    isPersistenceConnected: false,
   };
 }
 

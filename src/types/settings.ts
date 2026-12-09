@@ -6,7 +6,6 @@ export type ThemeMode = 'light' | 'dark';
 export interface StorageSettingsState {
   /** User-selected Data Directory path chosen via native OS Explorer dialog (empty until chosen). */
   dataDirectory: string;
-  isPersistenceConnected: false;
 }
 
 export interface CanvasPreferences {

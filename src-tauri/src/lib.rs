@@ -4,6 +4,28 @@ use std::path::Path;
 use std::process::Command;
 use tauri::{Manager, WindowEvent};
 
+use crate::storage::workspace_fs::{
+    load_workspace_from_dir, save_workspace_to_dir, WorkspaceSnapshot,
+};
+
+#[tauri::command]
+fn load_workspace(data_directory: String) -> Result<WorkspaceSnapshot, String> {
+    let trimmed = data_directory.trim();
+    if trimmed.is_empty() {
+        return Ok(WorkspaceSnapshot::default());
+    }
+    load_workspace_from_dir(Path::new(trimmed))
+}
+
+#[tauri::command]
+fn save_workspace(data_directory: String, snapshot: WorkspaceSnapshot) -> Result<(), String> {
+    let trimmed = data_directory.trim();
+    if trimmed.is_empty() {
+        return Err("Data Directory is not configured.".to_string());
+    }
+    save_workspace_to_dir(Path::new(trimmed), &snapshot)
+}
+
 #[tauri::command]
 fn ensure_data_directory(path: String) -> Result<String, String> {
     let trimmed = path.trim();
@@ -85,7 +107,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             ensure_data_directory,
-            open_directory_in_explorer
+            open_directory_in_explorer,
+            load_workspace,
+            save_workspace
         ])
         .run(tauri::generate_context!())
         .expect("error while running ThreadNote application");

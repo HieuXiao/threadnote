@@ -6,6 +6,8 @@
 //! - All future file and SQLite database access must be resolved relative to a
 //!   user-selected Data Directory and validated to stay within that root.
 
+pub mod workspace_fs;
+
 use std::path::{Component, Path, PathBuf};
 
 /// Relative subdirectory paths inside a user-defined ThreadNote Data Directory.
